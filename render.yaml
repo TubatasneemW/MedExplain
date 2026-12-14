@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: medexplain
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      # - key: DATABASE_URL
+      #   fromDatabase: ...   # optional: Neon/Supabase Postgres for persistence
+      # - key: GEMINI_API_KEY
+      #   sync: false

@@ -56,3 +56,27 @@ app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(documents.router, prefix="/api", tags=["documents"])
 app.include_router(chat.router, prefix="/api", tags=["chat"])
 app.include_router(dictionary.router, prefix="/api", tags=["dictionary"])
+
+
+# --- Single-container mode: serve the built React app -----------------------
+# When frontend_dist/ exists next to the repo root (production Docker image),
+# FastAPI serves the SPA and falls back to index.html for client routes.
+from pathlib import Path  # noqa: E402
+
+from fastapi.responses import FileResponse  # noqa: E402
+
+DIST_DIR = Path(__file__).resolve().parents[2] / "frontend_dist"
+
+if DIST_DIR.is_dir():
+    index_html = DIST_DIR / "index.html"
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa_fallback(full_path: str):
+        if full_path.startswith("api/"):
+            from fastapi import HTTPException
+
+            raise HTTPException(status_code=404)
+        candidate = DIST_DIR / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(index_html)
