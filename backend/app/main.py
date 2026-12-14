@@ -12,12 +12,23 @@ logging.basicConfig(level=logging.INFO)
 
 app = FastAPI(title="MedExplain API", version="1.0.0")
 
+# Comma-separated extra origins via MEDEXPLAIN_CORS_ORIGINS env var
+# (e.g. "https://myapp.netlify.app,https://myapp.vercel.app").
+import os  # noqa: E402
+
+_extra_origins = [
+    o.strip()
+    for o in os.environ.get("MEDEXPLAIN_CORS_ORIGINS", "").split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:4173",
+        *_extra_origins,
     ],
     allow_credentials=True,
     allow_methods=["*"],

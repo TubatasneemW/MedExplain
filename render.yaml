@@ -7,6 +7,8 @@ services:
     envVars:
       - key: JWT_SECRET
         generateValue: true
+      - key: MEDEXPLAIN_CORS_ORIGINS
+        sync: false
       # - key: DATABASE_URL
       #   fromDatabase: ...   # optional: Neon/Supabase Postgres for persistence
       # - key: GEMINI_API_KEY
